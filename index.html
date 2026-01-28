@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lats PvP</title>
+    <!-- İkonlar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;500;700&display=swap');
+
+        /* TEMEL AYARLAR */
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background-color: #050505; color: #ffffff; overflow-x: hidden; }
+
+        /* YÜKLEME EKRANI (INTRO) */
+        .loader-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 9999; transition: opacity 1s ease-out, visibility 1s;
+        }
+        .loader-logo {
+            font-family: 'Orbitron', sans-serif; font-size: 3rem; font-weight: 900; letter-spacing: 5px; margin-bottom: 20px;
+            background: linear-gradient(90deg, #fff, #888); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: fadeInLogo 1s forwards;
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid #ff0055;
+            border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeInLogo { from { opacity: 0; letter-spacing: 10px; } to { opacity: 1; letter-spacing: 5px; } }
+
+        /* ARKA PLAN EFEKTLERİ */
+        .scanlines {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.1) 50%, rgba(0,0,0,0.1));
+            background-size: 100% 4px; z-index: 1000; pointer-events: none; opacity: 0.3;
+        }
+        .bg-gradient {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #1a0510 0%, #000000 100%); z-index: -2;
+        }
+
+        /* HEADER */
+        header {
+            display: flex; justify-content: space-between; align-items: center; padding: 25px 50px;
+            position: fixed; width: 100%; top: 0; z-index: 100;
+            background: rgba(0,0,0,0.2); backdrop-filter: blur(15px); border-bottom: 1px solid rgba(255,255,255,0.05);
+            animation: slideDown 1s 1.5s forwards; transform: translateY(-100px);
+        }
+        @keyframes slideDown { to { transform: translateY(0); } }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; letter-spacing: 2px; font-weight: 700; }
+        nav ul { display: flex; list-style: none; gap: 40px; }
+        nav a { text-decoration: none; color: #ccc; font-weight: 500; text-transform: uppercase; font-size: 0.9rem; transition: 0.3s; }
+        nav a:hover { color: #fff; text-shadow: 0 0 10px #ff0055; }
+
+        /* RGB TEXT */
+        .rgb-text {
+            background: linear-gradient(45deg, #ff0055, #00ddff, #ff0055); background-size: 200%;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: gradientMove 5s infinite linear;
+        }
+        @keyframes gradientMove { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+
+        /* HERO */
+        .hero {
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 0 20px;
+        }
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif; font-size: 5rem; margin-bottom: 15px;
+            opacity: 0; animation: zoomIn 1s 1.8s forwards;
+        }
+        .hero p { color: #aaa; max-width: 600px; margin-bottom: 40px; opacity: 0; animation: fadeInUp 1s 2.1s forwards; }
+        .btn-glitch {
+            padding: 15px 40px; background: transparent; border: 2px solid #fff; color: #fff;
+            font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 2px;
+            text-decoration: none; transition: 0.3s; opacity: 0; animation: fadeInUp 1s 2.4s forwards;
+            display: inline-block;
+        }
+        .btn-glitch:hover { background: #fff; color: #000; box-shadow: 0 0 30px rgba(255,255,255,0.5); }
+        @keyframes zoomIn { to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ÖZELLİKLER */
+        .features { padding: 100px 50px; display: flex; justify-content: center; gap: 30px; flex-wrap: wrap; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px); padding: 40px; width: 320px; border-radius: 20px;
+            transition: 0.4s; transform: translateY(50px); opacity: 0;
+        }
+        .glass-card:hover { transform: translateY(-10px); border-color: rgba(255, 0, 85, 0.5); box-shadow: 0 10px 40px rgba(255, 0, 85, 0.1); }
+        .glass-card i { font-size: 2.5rem; color: #ff0055; margin-bottom: 20px; }
+        .glass-card h3 { font-family: 'Orbitron', sans-serif; margin-bottom: 15px; }
+        .glass-card p { color: #888; font-size: 0.9rem; }
+
+        /* --- PROFİL BÖLÜMÜ --- */
+        .profile-section { padding: 80px 20px; text-align: center; }
+        .profile-container {
+            background: rgba(15, 15, 15, 0.8); border: 1px solid #333; display: inline-block;
+            padding: 50px 80px; border-radius: 20px; backdrop-filter: blur(10px);
+            position: relative; transform: translateY(50px); opacity: 0;
+        }
+        .profile-img-box {
+            position: relative; width: 120px; height: 120px; margin: 0 auto 20px auto;
+        }
+        .profile-img-box img {
+            width: 100%; height: 100%; border-radius: 50%; border: 3px solid #111; position: relative; z-index: 2;
+        }
+        .profile-ring {
+            position: absolute; top: -5px; left: -5px; right: -5px; bottom: -5px;
+            border-radius: 50%; background: linear-gradient(45deg, #ff0055, #00d4ff);
+            z-index: 1; animation: spin 2s linear infinite;
+        }
+        .profile-name { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; color: #fff; margin-bottom: 5px; }
+        .profile-role { color: #ff0055; font-size: 0.9rem; margin-bottom: 20px; letter-spacing: 1px; text-transform: uppercase; font-weight: bold; }
+        
+        /* Discord Butonu */
+        .discord-btn {
+            background: #5865F2; color: white; padding: 10px 25px; border-radius: 5px;
+            text-decoration: none; font-weight: bold; display: inline-flex; align-items: center; gap: 10px;
+            transition: 0.3s;
+        }
+        .discord-btn:hover { background: #4752c4; transform: scale(1.05); box-shadow: 0 0 15px rgba(88, 101, 242, 0.5); }
+
+        /* DOWNLOAD */
+        .download-sec { padding: 100px 20px; text-align: center; }
+        .dl-box {
+            padding: 60px; border-radius: 30px; background: #0a0a0a; border: 1px solid #222;
+            display: inline-block; position: relative; z-index: 1; transform: translateY(50px); opacity: 0;
+        }
+        .dl-box::after {
+            content: ''; position: absolute; top: -2px; left: -2px; right: -2px; bottom: -2px;
+            background: linear-gradient(45deg, #ff0055, #0000ff); z-index: -1; border-radius: 32px;
+            animation: gradientMove 5s linear infinite; opacity: 0.6; filter: blur(10px);
+        }
+
+        /* Scroll Reveal Sınıfı */
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3rem; }
+            header { padding: 20px; justify-content: center; }
+            nav { display: none; }
+            .profile-container { padding: 40px; width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Yükleme Ekranı -->
+    <div class="loader-wrapper">
+        <div class="loader-logo">LATS PVP</div>
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Efektler -->
+    <div class="bg-gradient"></div>
+    <div class="scanlines"></div>
+
+    <header>
+        <div class="logo">LATS PVP</div>
+        <nav>
+            <ul>
+                <li><a href="#home">Ana Sayfa</a></li>
+                <li><a href="#features">Özellikler</a></li>
+                <li><a href="#creator">Yapımcı</a></li>
+                <li><a href="#download">İndir</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <h1 class="rgb-text">LATS PVP</h1>
+        <p>FPS'in sınırlarını zorla. Rakibini gözünden kaçırma.<br>En iyi CraftRise deneyimi için tasarlandı.</p>
+        <a href="#download" class="btn-glitch">ŞİMDİ İNDİR</a>
+    </section>
+
+    <section class="features" id="features">
+        <div class="glass-card reveal">
+            <i class="fas fa-bolt"></i>
+            <h3>YÜKSEK FPS</h3>
+            <p>Sıfır kasma, maksimum akıcılık için özel optimize edilmiş bloklar.</p>
+        </div>
+        <div class="glass-card reveal">
+            <i class="fas fa-crosshairs"></i>
+            <h3>PVP ODAKLI</h3>
+            <p>Low fire, kısa kılıçlar ve belirgin madenler ile oyuna hükmet.</p>
+        </div>
+        <div class="glass-card reveal">
+            <i class="fas fa-magic"></i>
+            <h3>RGB MODU</h3>
+            <p>Sürekli renk değiştiren canlı ve neon tasarımlar.</p>
+        </div>
+    </section>
+
+    <!-- --- YAPIMCI PROFİLİ --- -->
+    <section class="profile-section" id="creator">
+        <div class="profile-container reveal">
+            <div class="profile-img-box">
+                <div class="profile-ring"></div>
+                <!-- PORTAKAL671 SKIN OTOMATİK ÇEKİLİYOR -->
+                <img src="https://mc-heads.net/avatar/wrmtb/200" alt="Portakal671">
+            </div>
+            
+            <h2 class="profile-name">Portakal671</h2>
+            <p class="profile-role">Lats PvP Developer</p>
+            
+            <p style="color: #aaa; margin-bottom: 25px; font-size: 0.9rem;">
+                CraftRise için en iyi packleri tasarlıyorum.<br>
+                Güncellemeler ve destek için Discord'a gel!
+            </p>
+
+            <!-- Discord Linkin -->
+            <a href="https://discord.gg/Q2HZJWdZjS" target="_blank" class="discord-btn">
+                <i class="fab fa-discord"></i> Discord Sunucusu
+            </a>
+        </div>
+    </section>
+
+    <section class="download-sec" id="download">
+        <div class="dl-box reveal">
+            <h2 style="font-family:'Orbitron'; font-size: 2rem; margin-bottom: 10px;">LATS PVP PACK</h2>
+            <p style="color:#888; margin-bottom: 30px;">Sürüm: 1.8.9 | Boyut: 36.93MB</p>
+            
+            <!-- İNDİRME LİNKİNİ BURAYA KOY -->
+            <a href="https://www.mediafire.com/file/8e9he00ki0r007u/LatsPvP.rar/file" class="btn-glitch" style="border-color:#ff0055; color:#ff0055;">
+                <i class="fas fa-download"></i> ÜCRETSİZ İNDİR
+            </a>
+            
+            <p style="margin-top: 20px; color: #555; font-size: 0.8rem;">İndirdikten sonra .zip'in içindeki kurulum.txt dosyasını okuyarak kurabilirsiniz!.</p>
+        </div>
+    </section>
+
+    <footer style="text-align:center; padding: 20px; color:#444; font-size: 0.8rem;">
+        &copy; 2026 Lats PvP
+    </footer>
+
+    <script>
+        // Yükleme Ekranı
+        window.addEventListener('load', () => {
+            const loader = document.querySelector('.loader-wrapper');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+            }, 1500);
+        });
+
+        // Scroll Animasyonu
+        window.addEventListener('scroll', () => {
+            const reveals = document.querySelectorAll('.reveal');
+            for(let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                if(elementTop < windowHeight - 100) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
